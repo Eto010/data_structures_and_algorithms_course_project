@@ -19,6 +19,10 @@ void printBook(struct Book data) // Вывод данных о книге
     globalCountPrintBook++;
     printf("%d. Author: %.*s | Title: %.*s | Publisher: %.*s | Year of publication: %hd | Count of pages: %hd\n", globalCountPrintBook, 12, data.aut, 32, data.tit, 16, data.pub, data.year, data.cop);
 }
+void printBookClear(struct Book data) // Вывод данных о книге
+{
+    printf("Author: %.*s | Title: %.*s | Publisher: %.*s | Year of publication: %hd | Count of pages: %hd\n", 12, data.aut, 32, data.tit, 16, data.pub, data.year, data.cop);
+}
 
 struct List{ // Структура списка, в который будет записываться БД
     struct Book data;
@@ -156,7 +160,7 @@ struct sortQueue * appendSQ(struct sortQueue * head, int n)//Добавляем 
     temp->next = NULL;
     if (head == NULL)
     {
-        return temp; //Если очередь пустая - просто возвращаем темповую как голову 
+        return temp; //Если очередь пустая - просто возвращаем темповую как голову
     }
     else
     {
@@ -170,7 +174,7 @@ struct sortQueue * appendSQ(struct sortQueue * head, int n)//Добавляем 
     }
 }
 
-void delSQ(struct sortQueue * head)//Удаление очереди из дин. памяти 
+void delSQ(struct sortQueue * head)//Удаление очереди из дин. памяти
 {
     while (head) {
         struct sortQueue *tmp = head;
@@ -188,7 +192,7 @@ int * mergeQueue(struct sortQueue ** arr, int len, int * indArr) // Приним
         while(temp != NULL)
         {
             ctrlSum1 += temp->n;
-            temp = temp->next;           
+            temp = temp->next;
         }
     }
     int ctrlSum2 = 0;
@@ -209,7 +213,7 @@ int * mergeQueue(struct sortQueue ** arr, int len, int * indArr) // Приним
         {
             indArr[j] = temp->n;
             j++;
-            temp = temp->next;         
+            temp = temp->next;
         }
     }
     ctrlSum2 = 0;
@@ -260,11 +264,11 @@ int * digitSort(struct List * head)
         }
         temp = head;
         indArr = mergeQueue(bytes, len, indArr); //Слияние очередей
-        
+
         for(int j = 0; j < 256; j++)
         {
             delSQ(bytes[j]);// Удаление старых значений
-            bytes[j] = NULL; 
+            bytes[j] = NULL;
         }
     }
     for(int i = 15; i >= 0;  i--)// Тоже самое, но по издательству
@@ -280,12 +284,12 @@ int * digitSort(struct List * head)
         for(int j = 0; j < 256; j++)
         {
             delSQ(bytes[j]);
-            bytes[j] = NULL; 
+            bytes[j] = NULL;
         }
     }
     free(bytes); // Очистка массивов
     return indArr;
-} 
+}
 struct Book * retElAtIndS(struct List* head, int n)//Функция для возвращения элемента списка по индексу
 {
     for(int i = 0; i < n; i++)//Переходим к элементу с виртуальным номером n в списке
@@ -342,7 +346,7 @@ void printSortList(struct SortList * a)
 }
 void print20ElSortList(struct SortList * a)
 {
-    int n = 0; 
+    int n = 0;
     while ((a != NULL) && (n < 20))
     {
         printBook((*a->data));
@@ -378,18 +382,18 @@ void controlPrintSortedList(struct SortList * a) // Контролируемый
     }
 }
 
-void binarySearch(struct List *head, int *indArr, char *sought, int low, int high) // Прототип бинарной сортировки
+int binarySearch(struct List *head, int *indArr, char *sought, int low, int high) // Прототип бинарной сортировки
 {
     if (low > high)
     {
         printf("Not search");
-        return;                   
+        return -1;
     }
     int mid = low + (high - low) / 2;
 
     struct Book *b = retElAtIndS(head, indArr[mid]);
     if (b == NULL)
-        return;                  
+        return -1;
 
     struct Book temp = *b;
 
@@ -399,13 +403,56 @@ void binarySearch(struct List *head, int *indArr, char *sought, int low, int hig
         {
             if ((int)temp.pub[2] == (int)sought[2])
             {
-                printBook(temp);
-                return;         
+                struct Book b1 = *(retElAtIndS(head, indArr[mid - 1]));
+                if (((int)b1.pub[0] != (int)sought[0]) || ((int)b1.pub[1] != (int)sought[1]) || ((int)b1.pub[2] != (int)sought[2]) || (mid - 1 == 0))
+                {
+                    if (mid - 1 == 0)
+                    {
+                        int z = mid;
+                        while((sought[0] == retElAtInd(head, indArr[z]).data.pub[0]) && (sought[1] == retElAtInd(head, indArr[z]).data.pub[1]) && (sought[2] == retElAtInd(head, indArr[z]).data.pub[2]))
+                        {
+                            printf("%d.", z);
+                            printBookClear(retElAtInd(head, indArr[z]).data);
+                            z++;
+                        }
+                        printf("%d.", z + 1);
+                        printBookClear(retElAtInd(head, indArr[z]).data);
+                        printf("%d.", z + 2);
+                        printBookClear(retElAtInd(head, indArr[z + 1]).data);
+                    }
+                    else
+                    {
+                        int z = mid;
+                        printf("%d.", z - 1);
+                        printBookClear(retElAtInd(head, indArr[z - 2]).data);
+                        printf("%d.", z);
+                        printBookClear(retElAtInd(head, indArr[z - 1]).data);
+                        while((sought[0] == retElAtInd(head, indArr[z]).data.pub[0]) && (sought[1] == retElAtInd(head, indArr[z]).data.pub[1]) && (sought[2] == retElAtInd(head, indArr[z]).data.pub[2]))
+                        {
+                            printf("%d.", z + 1);
+                            printBookClear(retElAtInd(head, indArr[z]).data);
+                            z++;
+                        }
+                        if (z < 4000){
+                        printf("%d.", z  + 1);
+                        printBookClear(retElAtInd(head, indArr[z]).data);
+                        }
+                        if (z < 4000){
+                        printf("%d.", z + 2);
+                        printBookClear(retElAtInd(head, indArr[z + 1]).data);
+                        }
+
+                    }
+                }
+                else
+                {
+                    return binarySearch(head, indArr, sought, low, high - 1);
+                }
             }
             else if ((int)temp.pub[2] < (int)sought[2])
-                binarySearch(head, indArr, sought, mid + 1, high);   
+                binarySearch(head, indArr, sought, mid + 1, high);
             else
-                binarySearch(head, indArr, sought, low, mid - 1);    
+                binarySearch(head, indArr, sought, low, mid - 1);
         }
         else if ((int)temp.pub[1] < (int)sought[1])
             binarySearch(head, indArr, sought, mid + 1, high);
@@ -416,6 +463,200 @@ void binarySearch(struct List *head, int *indArr, char *sought, int low, int hig
         binarySearch(head, indArr, sought, mid + 1, high);
     else
         binarySearch(head, indArr, sought, low, mid - 1);
+}
+
+typedef struct vertex{
+   struct Book * data;
+   struct vertex * left;
+   struct vertex * right;
+   short int balance;
+} vertex;
+typedef struct Book Book;
+typedef struct List List;
+
+short int moreless(Book * a, Book * b, short int i)
+{
+    if (0 <= i && i <= 15)
+    {
+        if ((int)a->pub[i] < (int)b->pub[i])
+        {
+            return 1;
+        }
+        else if((int)a->pub[i] == (int)b->pub[i])
+        {
+            return moreless(a, b, i + 1);
+        }
+        else
+        {
+            return 2;
+        }
+    }
+    if (16 <= i && i <= 27)
+    {
+        if ((int)a->aut[i-16] < (int)b->aut[i-16])
+        {
+            return 1;
+        }
+        else if((int)a->aut[i-16] == (int)b->aut[i-16])
+        {
+            return moreless(a, b, i + 1);
+        }
+        else
+        {
+            return 2;
+        }
+    }
+    if (28 <= i && i <= 59)
+    {
+        if ((int)a->tit[i-28] < (int)b->tit[i-28])
+        {
+            return 1;
+        }
+        else if((int)a->tit[i-28] == (int)b->tit[i-28])
+        {
+            return moreless(a, b, i + 1);
+        }
+        else
+        {
+            return 2;
+        }
+    }
+    if (i == 60)
+    {
+        if (a->year < b->year)
+        {
+            return 1;
+        }
+        else if(a->year == b->year)
+        {
+            return moreless(a, b, i + 1);
+        }
+        else
+        {
+            return 2;
+        }
+    }
+    if (i == 61)
+    {
+        if (a->cop < b->cop)
+        {
+            return 1;
+        }
+        else if(a->cop == b->cop)
+        {
+            return moreless(a, b, i + 1);
+        }
+        else
+        {
+            return 2;
+        }
+    }
+    if (i >= 62 || i < 0)
+    {
+        return 0;
+    }
+}
+
+bool vr = true; bool hr = true;
+
+vertex * appToBinTree(vertex ** p, Book * data)
+{
+   if (*p == NULL)
+   {
+       *p = (vertex * )malloc(sizeof(vertex));
+       if (!(*p))
+       {
+           perror("Memory error, calloc not worl");
+           return NULL;
+       }
+       (*p)->data = data;
+       (*p)->left = NULL; (*p)->right = NULL;
+       (*p)->balance = 0; vr = true;
+       return (*p);
+   }
+   else
+   {
+       if (moreless((*p)->data, data, 0) == 2)
+       {
+           appToBinTree(&(*p)->left, data);
+           if(vr == true)
+           {
+               if ((*p)->balance == 0)
+               {
+                   vertex * q = (*p)->left;
+                   (*p)->left = q->right;
+                   q->right = (*p);
+                   (*p) = q;
+                   q->balance = 1;
+                   vr = false;
+                   hr = true;
+               }
+               else
+               {
+                   (*p)->balance = 0; hr = true;
+               }
+
+           }
+           else
+           {
+               hr = false;
+           }
+       }
+       else if (moreless((*p)->data, data, 0) == 1)
+       {
+           appToBinTree(&(*p)->right, data);
+           if (vr == true)
+           {
+               (*p)->balance = 1;
+               vr = false;
+               hr = true;
+           }
+           else if (hr == true)
+           {
+               if((*p)->balance > 0)
+               {
+                   vertex * q = (*p)->right;
+                   (*p)->right = q->left;
+                   (*p)->balance = 0; q->balance = 0;
+                   q->left = (*p);
+                   (*p) = q;
+                   vr = true;
+                   hr = false;
+               }
+               else {
+               {
+                   hr = false;
+               }
+               }
+           }
+       }
+       else
+       {
+           return (*p);
+       }
+   }
+   return (*p);
+}
+
+void leftround(vertex * a)
+{
+    if(a != NULL)
+    {
+    leftround(a->left);
+    printBookClear(*a->data);
+    leftround(a->right);
+    }
+}
+
+void freeTree(vertex ** a)
+{
+    if (a != NULL && *a != NULL)
+    {
+        freeTree(&(*a)->left);
+        freeTree(&(*a)->right);
+        free(*a);
+        *a = NULL;
+    }
 }
 
 int main()
@@ -432,9 +673,31 @@ int main()
     int code1 = (int)(retElAtInd(base, indArr[0]).data.pub[1]);
     int code2 = (int)(retElAtInd(base, indArr[0]).data.pub[2]);
     char sought[3] = {(char)code0, (char)code1, (char)code2};
-    binarySearch(base, indArr, sought,  0, 4000);
+    int beg = binarySearch(base, indArr, sought,  0, 4000);
+    vertex * p = NULL; List * q = base;
+    for(int i = 0; i < 4000; i++)
+    {
+        p = appToBinTree(&p, &q->data);
+        q = q->next;
+    }
+    printf("Need print leftround B-Tree?: y/n\n");
+    int a = 1;
+    while (a == 1)
+    {
+        char o;
+        scanf( "%c", &o);
+        if (o == 'Y' || o == 'y')
+            {
+            leftround(p); a = 0;
+            }
+
+        else if(o == 'N' || o == 'n'){
+            a = 0;
+        }
+    }
     freeList(base);
     free(sort);
     free(indArr);
+    freeTree(&p);
     return 0;
 }
